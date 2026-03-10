@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-and-test:
+    name: Lint & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install CI dependencies
+        run: |
+          pip install --upgrade pip
+          pip install ruff mypy pytest pytest-asyncio httpx
+          pip install pydantic-settings prometheus-fastapi-instrumentator prometheus-client
+          # Install app dependencies (excluding heavy ML packages not needed for tests)
+          pip install fastapi uvicorn langchain langchain-community langchain-openai \
+                      openai faiss-cpu python-dotenv jinja2 python-multipart \
+                      tiktoken pydantic httpx
+
+      - name: Lint with ruff
+        run: ruff check app.py config.py logging_config.py metrics.py middleware.py
+
+      - name: Type check with mypy
+        run: mypy app.py config.py logging_config.py metrics.py middleware.py --ignore-missing-imports
+
+      - name: Run tests
+        env:
+          OPENAI_API_KEY: sk-test-placeholder
+        run: pytest tests/ -v --tb=short

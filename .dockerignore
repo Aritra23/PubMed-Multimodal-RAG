@@ -1,0 +1,64 @@
+# Version control
+.git/
+.gitignore
+
+# Secrets / environment files
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# Jupyter notebooks (not needed in the container)
+*.ipynb
+.ipynb_checkpoints/
+
+# Raw data (large CSV / PDF files not needed at runtime)
+data/
+cancers-14-02140-1-20_compressed.pdf
+
+# LLaVA model code (not used by app.py)
+llava/
+predict.py
+
+# Fine-tuning / training scripts
+scripts/
+Llama-finetuning-OLoRA.py
+Knowledge_Distillation.py
+Cross_Modal_Attention_Fusion.py
+LllaVA_dataset_format.py
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS artefacts
+.DS_Store
+Thumbs.db
+
+# Tests (optional — include if you want to run tests in container)
+tests/
+
+# CI/CD
+.github/
+
+# Kubernetes manifests
+k8s/
+
+# Docker files themselves
+Dockerfile
+docker-compose.yml
+prometheus.yml
