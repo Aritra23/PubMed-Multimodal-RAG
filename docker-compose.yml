@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pubmed-rag:local
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      FAISS_INDEX_PATH: /app/faiss_index
+      ENVIRONMENT: development
+    volumes:
+      # Mount source files for hot-reload during local development
+      - ./app.py:/app/app.py:ro
+      - ./config.py:/app/config.py:ro
+      - ./logging_config.py:/app/logging_config.py:ro
+      - ./metrics.py:/app/metrics.py:ro
+      - ./middleware.py:/app/middleware.py:ro
+      - ./templates:/app/templates:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+    depends_on: []
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.console.libraries=/usr/share/prometheus/console_libraries"
+      - "--web.console.templates=/usr/share/prometheus/consoles"
+    restart: unless-stopped
+
+volumes:
+  prometheus_data:
